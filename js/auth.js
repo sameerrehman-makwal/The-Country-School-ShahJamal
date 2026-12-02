@@ -7,7 +7,8 @@ import { auth, db, isFirebaseConfigured } from './firebase-config.js?v=1.0.2';
 import { 
   signInWithEmailAndPassword, 
   signOut, 
-  onAuthStateChanged 
+  onAuthStateChanged,
+  sendPasswordResetEmail 
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { 
   doc, 
@@ -34,9 +35,14 @@ export function initAuth(onAuthSuccess) {
   const loginForm = document.getElementById('login-form');
   const logoutBtn = document.getElementById('btn-logout');
   const bootstrapBtn = document.getElementById('btn-bootstrap-admin');
+  const forgotPwdBtn = document.getElementById('btn-forgot-password');
 
   if (loginForm) {
     loginForm.addEventListener('submit', handleLogin);
+  }
+
+  if (forgotPwdBtn) {
+    forgotPwdBtn.addEventListener('click', handleForgotPassword);
   }
 
   if (logoutBtn) {
@@ -147,6 +153,48 @@ async function handleLogin(e) {
   } finally {
     loginBtn.disabled = false;
     loginBtn.innerHTML = `Sign In to Portal`;
+  }
+}
+
+/**
+ * Handle Forgot Password reset email flow
+ */
+async function handleForgotPassword() {
+  const emailInput = document.getElementById('login-email');
+  const forgotBtn = document.getElementById('btn-forgot-password');
+
+  let email = emailInput ? emailInput.value.trim() : '';
+
+  if (!email || !email.includes('@')) {
+    const entered = prompt('Enter your registered email address to receive a password reset link:', email);
+    if (!entered || !entered.trim()) return;
+    email = entered.trim();
+  }
+
+  if (!email.includes('@')) {
+    showToast('Please enter a valid email address.', 'warning');
+    return;
+  }
+
+  try {
+    if (forgotBtn) forgotBtn.disabled = true;
+    await sendPasswordResetEmail(auth, email);
+    showToast(`Password reset link sent to ${email}. Please check your inbox.`, 'success');
+  } catch (error) {
+    console.error('Password reset error:', error);
+    let msg = 'Failed to send password reset email: ' + error.message;
+    if (error.code === 'auth/invalid-email') {
+      msg = 'Please enter a valid email address.';
+    } else if (error.code === 'auth/user-not-found') {
+      msg = 'No account found with that email address.';
+    } else if (error.code === 'auth/too-many-requests') {
+      msg = 'Too many requests. Please try again later.';
+    } else if (error.code === 'auth/network-request-failed') {
+      msg = 'Network error. Please check your internet connection.';
+    }
+    showToast(msg, 'error');
+  } finally {
+    if (forgotBtn) forgotBtn.disabled = false;
   }
 }
 

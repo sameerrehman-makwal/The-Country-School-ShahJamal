@@ -6,6 +6,7 @@
  */
 
 import { db, auth } from './firebase-config.js?v=1.0.2';
+import { sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { 
   collection, 
   doc, 
@@ -668,6 +669,15 @@ function renderTeachersList(teachers) {
           </div>
           <div class="text-xs text-gray-500 mt-0.5 font-mono flex flex-wrap items-center gap-1.5">
             <span>✉️ ${escapeHTML(t.email)}</span>
+            ${t.email ? `
+              <button type="button"
+                      data-action="reset-password"
+                      data-email="${escapeHTML(t.email)}"
+                      title="Send Password Reset Email"
+                      class="px-2 py-0.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-sans font-semibold inline-flex items-center gap-1 transition active:scale-95">
+                <span data-i18n="btn_reset_password">Reset Password</span>
+              </button>
+            ` : ''}
             ${t.phone ? `
               <span>• 📞 ${escapeHTML(t.phone)}</span>
               <button type="button" 
@@ -1840,6 +1850,15 @@ function renderParentAccountsList(parents) {
           </div>
           <div class="text-xs text-slate-500 mt-0.5 font-mono flex flex-wrap items-center gap-1.5">
             <span>Login ID: <strong class="text-slate-800">${escapeHTML((p.email || '').replace('@school.local', ''))}</strong> (${escapeHTML(p.email)})</span>
+            ${p.email ? `
+              <button type="button"
+                      data-action="reset-password"
+                      data-email="${escapeHTML(p.email)}"
+                      title="Send Password Reset Email"
+                      class="px-2 py-0.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-sans font-semibold inline-flex items-center gap-1 transition active:scale-95">
+                <span data-i18n="btn_reset_password">Reset Password</span>
+              </button>
+            ` : ''}
             ${p.phone ? `
               <span>• 📞 ${escapeHTML(p.phone)}</span>
               <button type="button" 
@@ -2035,10 +2054,10 @@ window.deleteParentPrompt = async function(parentId, parentName) {
 };
 
 /**
- * Delegated Click Handlers for WhatsApp Actions in Admin Portal
- * Handles Quick-Chat direct contact, Absentee Alert notifications, and Report Card sharing
+ * Delegated Click Handlers for WhatsApp & Account Actions in Admin Portal
+ * Handles Quick-Chat direct contact, Absentee Alert notifications, Report Card sharing, and Password Reset emails
  */
-document.addEventListener('click', (e) => {
+document.addEventListener('click', async (e) => {
   // 1. Directory Quick-Chat (Teachers, Parents, Students)
   const directBtn = e.target.closest('[data-action="whatsapp-direct"]');
   if (directBtn) {
@@ -2087,6 +2106,30 @@ document.addEventListener('click', (e) => {
       } else {
         showToast('Failed to generate WhatsApp share link.', 'error');
       }
+    }
+    return;
+  }
+
+  // 4. Quick Password Reset Email (Teachers & Parents)
+  const resetPwdBtn = e.target.closest('[data-action="reset-password"]');
+  if (resetPwdBtn) {
+    e.preventDefault();
+    const email = resetPwdBtn.dataset.email;
+    if (!email) {
+      showToast('No email address associated with this account.', 'warning');
+      return;
+    }
+    if (!confirm(`Send a password reset email to "${email}"?`)) return;
+
+    try {
+      resetPwdBtn.disabled = true;
+      await sendPasswordResetEmail(auth, email);
+      showToast(`Password reset email sent to ${email}!`, 'success');
+    } catch (error) {
+      console.error('Error sending password reset email:', error);
+      showToast('Failed to send reset email: ' + error.message, 'error');
+    } finally {
+      resetPwdBtn.disabled = false;
     }
     return;
   }
