@@ -147,6 +147,12 @@
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" for="login-password" data-i18n="label_login_password">Password</label>
             <input type="password" id="login-password" required placeholder="••••••••" data-i18n-placeholder="placeholder_login_password"
                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-medium transition">
+            <div class="flex justify-end mt-1.5">
+              <button type="button" id="btn-forgot-password" data-i18n="btn_forgot_password"
+                      class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline transition">
+                Forgot Password?
+              </button>
+            </div>
           </div>
 
           <button type="submit" id="btn-login-submit" data-i18n="btn_login_submit"
@@ -921,6 +927,8 @@
           login_email_hint: '💡 <strong>Parents:</strong> Enter your child\'s Roll/Student ID (e.g. <strong class="text-slate-600">1001</strong>). <strong>Staff:</strong> Enter your school email.',
           label_login_password: 'Password',
           placeholder_login_password: '••••••••',
+          btn_forgot_password: 'Forgot Password?',
+          btn_reset_password: 'Reset Password',
           btn_login_submit: 'Sign In to Portal',
           login_footer: 'Powered by Firebase Spark Tier & GitHub Pages • Zero Hosting Costs',
 
@@ -1092,6 +1100,8 @@
           login_email_hint: '💡 <strong>والدین:</strong> اپنے بچے کا رول نمبر / اسٹوڈنٹ آئی ڈی درج کریں (مثلاً <strong class="text-slate-600">1001</strong>)۔ <strong>اسٹاف:</strong> اپنا اسکول ای میل درج کریں۔',
           label_login_password: 'پاس ورڈ',
           placeholder_login_password: '••••••••',
+          btn_forgot_password: 'پاس ورڈ بھول گئے؟',
+          btn_reset_password: 'پاس ورڈ ری سیٹ',
           btn_login_submit: 'پورٹل میں لاگ ان کریں',
           login_footer: 'فائر بیس اسپارک اور گٹ ہب پیجز کی سہولت • بغیر کسی اضافی اخراجات کے',
 
@@ -1246,6 +1256,7 @@
 
       // 2. Dynamic phrases dictionary for content rendered via JS
       const DYNAMIC_DICT = {
+        'Reset Password': 'پاس ورڈ ری سیٹ',
         'Share on WhatsApp': 'واٹس ایپ پر شیئر کریں',
         'WhatsApp': 'واٹس ایپ',
         'Review / Edit Attendance': 'حاضری دیکھیں / ترمیم کریں',
